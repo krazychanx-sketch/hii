@@ -1,0 +1,189 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create UI Corner Function
+local function addCorner(uiElement, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = uiElement
+end
+
+-- Main Frame (Dark Red)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0.4, 0, 0.5, 0)
+frame.Position = UDim2.new(0.5, -200, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(120, 0, 0) -- Dark Red
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+addCorner(frame, 20)
+
+-- Title Label
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.15, 0)
+title.BackgroundTransparency = 1
+title.Text = "GAMBLING"
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(220, 220, 220)
+title.Parent = frame
+
+-- Congratulations GUI
+local congratsGui = Instance.new("TextLabel")
+congratsGui.Size = UDim2.new(0.4, 0, 0.08, 0) 
+congratsGui.Position = UDim2.new(0.3, 0, 0.18, 0)
+congratsGui.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+congratsGui.Text = "🎉 CONGRATS! 🎉"
+congratsGui.TextScaled = true
+congratsGui.Font = Enum.Font.GothamBold
+congratsGui.TextColor3 = Color3.fromRGB(255, 255, 255)
+congratsGui.TextTransparency = 1
+congratsGui.Parent = frame
+addCorner(congratsGui, 10)
+
+-- Middle Rectangle
+local middleRect = Instance.new("Frame")
+middleRect.Size = UDim2.new(0.6, 0, 0.4, 0)
+middleRect.Position = UDim2.new(0.2, 0, 0.3, 0)
+middleRect.BackgroundColor3 = Color3.fromRGB(140, 140, 140)
+middleRect.Parent = frame
+addCorner(middleRect, 15)
+
+-- Create 3 Squares
+local squares = {}
+local symbols = {"🟥", "🟧", "🟩"} 
+local positions = {0.05, 0.375, 0.7}
+
+for i = 1, 3 do
+    local square = Instance.new("Frame")
+    square.Size = UDim2.new(0.25, 0, 0.5, 0)
+    square.Position = UDim2.new(positions[i], 0, 0.25, 0)
+    square.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
+    square.Parent = middleRect
+    addCorner(square, 10)
+
+    local symbolText = Instance.new("TextLabel")
+    symbolText.Size = UDim2.new(1, 0, 1, 0)
+    symbolText.BackgroundTransparency = 1
+    symbolText.Text = ""
+    symbolText.TextScaled = true
+    symbolText.Font = Enum.Font.GothamBold
+    symbolText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    symbolText.TextTransparency = 1
+    symbolText.Parent = square
+
+    squares[i] = symbolText
+end
+
+-- Gamble Button
+local gambleButton = Instance.new("TextButton")
+gambleButton.Size = UDim2.new(0.4, 0, 0.15, 0)
+gambleButton.Position = UDim2.new(0.3, 0, 0.8, 0)
+gambleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+gambleButton.Text = "GAMBLE"
+gambleButton.TextScaled = true
+gambleButton.Font = Enum.Font.GothamBold
+gambleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+gambleButton.Parent = frame
+addCorner(gambleButton, 10)
+
+-- Cooldown GUI
+local cooldownText = Instance.new("TextLabel")
+cooldownText.Size = UDim2.new(0.2, 0, 0.1, 0)
+cooldownText.Position = UDim2.new(0.4, 0, 0.7, 0)
+cooldownText.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+cooldownText.Text = "1s"
+cooldownText.TextScaled = true
+cooldownText.Font = Enum.Font.GothamBold
+cooldownText.TextColor3 = Color3.fromRGB(255, 255, 255)
+cooldownText.TextTransparency = 1
+cooldownText.Parent = frame
+addCorner(cooldownText, 10)
+
+-- Sounds
+local buttonClickSound = Instance.new("Sound", frame)
+buttonClickSound.SoundId = "rbxassetid://9120658024" 
+buttonClickSound.Volume = 3 
+
+local loseSound = Instance.new("Sound", frame)
+loseSound.SoundId = "rbxassetid://4881487887" 
+
+local winSound = Instance.new("Sound", frame)
+winSound.SoundId = "rbxassetid://136570523199847" 
+
+-- Player Balance
+local balance = 50
+local balanceText = Instance.new("TextLabel")
+balanceText.Size = UDim2.new(0.25, 0, 0.1, 0)
+balanceText.Position = UDim2.new(-0.3, 0, 0.05, 0)
+balanceText.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+balanceText.Text = "Balance: " .. balance
+balanceText.TextScaled = true
+balanceText.Font = Enum.Font.GothamBold
+balanceText.TextColor3 = Color3.fromRGB(255, 255, 255)
+balanceText.Parent = frame
+addCorner(balanceText, 10)
+
+local canClick = true
+
+-- Gamble Button Function
+gambleButton.MouseButton1Click:Connect(function()
+    if not canClick then return end
+    if balance <= 0 then return end
+
+    canClick = false
+    buttonClickSound:Play()
+
+    balance = balance - 1
+    balanceText.Text = "Balance: " .. balance
+
+    gambleButton.Text = "SPINNING..."
+    gambleButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+    cooldownText.TextTransparency = 0 
+
+    -- Animation Loop
+    local spinTime = 1
+    local startTime = tick()
+
+    while tick() - startTime < spinTime do
+        for i = 1, 3 do
+            squares[i].Text = symbols[math.random(1, #symbols)]
+            squares[i].TextTransparency = 0
+        end
+        wait(0.1)
+    end
+
+    -- Final Results
+    local finalSymbols = {}
+    for i = 1, 3 do
+        finalSymbols[i] = symbols[math.random(1, #symbols)]
+        squares[i].Text = finalSymbols[i]
+        squares[i].TextTransparency = 0
+    end
+
+    -- Check for Win
+    if finalSymbols[1] == finalSymbols[2] and finalSymbols[2] == finalSymbols[3] then
+        balance = balance + 5
+        balanceText.Text = "Balance: " .. balance
+        congratsGui.TextTransparency = 0
+        winSound:Play()
+        wait(3)
+        congratsGui.TextTransparency = 1
+    else
+        loseSound:Play()
+    end
+
+    if balance <= 0 then
+        character:BreakJoints() -- Kill Player
+    end
+
+    -- Cooldown Timer
+    wait(1)
+    gambleButton.Text = "GAMBLE"
+    gambleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    cooldownText.TextTransparency = 1
+    canClick = true
+end)
